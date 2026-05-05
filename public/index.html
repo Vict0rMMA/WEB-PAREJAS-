@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Venta en Medellín · InmoMedellín</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles/tokens.css" />
+    <link rel="stylesheet" href="/styles/base.css" />
+    <link rel="stylesheet" href="/styles/layout.css" />
+    <link rel="stylesheet" href="/styles/components.css" />
+  </head>
+  <body>
+    <header class="top-bar">
+      <div class="top-bar__inner">
+        <a href="/" class="top-bar__brand" aria-label="Inicio InmoMedellín">
+          <span class="top-bar__logo-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M3 10.5L12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" />
+            </svg>
+          </span>
+          <span class="top-bar__logo-text">InmoMedellín<small>Venta · Medellín</small></span>
+        </a>
+        <nav class="top-nav" aria-label="Secciones">
+          <a href="#">Proyectos</a>
+          <a href="#">Venta</a>
+          <a href="#">Arriendo</a>
+          <a href="#">Inmobiliarias</a>
+          <a href="#">Noticias</a>
+        </nav>
+        <div class="top-actions">
+          <span id="session-label" class="top-actions__session" hidden>Sesión activa</span>
+          <button type="button" class="btn-ghost" id="btn-login">Ingresar</button>
+          <button type="button" class="btn-ghost" id="btn-logout" hidden>Cerrar sesión</button>
+          <button type="button" class="btn-cta" id="btn-publish">Publica tu propiedad</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="sub-bar">
+      <div class="sub-bar__inner">
+        <span class="sub-bar__hint">Medellín, Antioquia · Inmuebles en venta</span>
+      </div>
+    </div>
+
+    <main class="layout">
+      <header class="page-head">
+        <p class="breadcrumb"><a href="/">Inicio</a> · <a href="#">Venta</a> · Medellín, Antioquia</p>
+        <h1 class="page-title">Inmuebles en venta en Medellín</h1>
+        <p class="page-sub" id="result-summary">Cargando resultados…</p>
+      </header>
+
+      <aside class="filters" aria-label="Filtros">
+        <h2 class="filters__title">Buscar</h2>
+        <form id="filter-form">
+          <div class="field">
+            <label for="f-location">Ubicación / barrio</label>
+            <input id="f-location" type="text" placeholder="Ej. Poblado, Laureles…" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="f-min">Precio desde (COP)</label>
+            <input id="f-min" type="number" min="0" step="100000" placeholder="Desde" />
+          </div>
+          <div class="field">
+            <label for="f-max">Precio hasta (COP)</label>
+            <input id="f-max" type="number" min="0" step="100000" placeholder="Hasta" />
+          </div>
+          <div class="filter-actions">
+            <button type="submit" class="btn-filter">Buscar</button>
+            <button type="button" class="btn-reset" id="filter-reset">Limpiar</button>
+          </div>
+        </form>
+      </aside>
+
+      <section class="listing-main" aria-labelledby="list-heading">
+        <h2 id="list-heading" class="visually-hidden">Listado</h2>
+        <div class="toolbar">
+          <div class="sort">
+            <label for="sort-select">Ordenar por</label>
+            <select id="sort-select">
+              <option value="recent">Más recientes</option>
+              <option value="price-asc">Menor precio</option>
+              <option value="price-desc">Mayor precio</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="loading" class="loading-panel" hidden>
+          <div class="loading-panel__spinner" aria-hidden="true"></div>
+          <span>Cargando inmuebles…</span>
+        </div>
+
+        <div id="property-list" class="list"></div>
+        <nav class="pagination" id="pagination" aria-label="Paginación"></nav>
+      </section>
+
+      <footer class="seo-block">
+        <h3>Sobre InmoMedellín</h3>
+        <p>
+          Portal conectado a la API REST. Listado y filtros vía <code>GET /api/v1/properties</code>; publicación e
+          imágenes requieren sesión.
+        </p>
+        <p class="seo-block__future">
+          Próximas mejoras: favoritos y mini-mapas en tarjetas (estructura preparada en el modelo de datos y en la UI).
+        </p>
+      </footer>
+    </main>
+
+    <div id="modal-login" class="modal" hidden>
+      <div class="modal__backdrop" data-modal-close tabindex="-1" aria-hidden="true"></div>
+      <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="login-title">
+        <button type="button" class="modal__close" data-modal-close aria-label="Cerrar">×</button>
+        <h2 id="login-title" class="modal__title">Ingresar</h2>
+        <p class="modal__lead">Usa las credenciales configuradas en el servidor (<code>.env</code>).</p>
+        <form id="form-login" novalidate>
+          <div class="field">
+            <label for="login-email">Correo electrónico</label>
+            <input id="login-email" name="email" type="email" autocomplete="username" required />
+          </div>
+          <div class="field">
+            <label for="login-password">Contraseña</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+          </div>
+          <p id="login-error" class="field-error" role="alert" hidden></p>
+          <div class="modal__actions">
+            <button type="button" class="btn-reset" data-modal-close>Cancelar</button>
+            <button type="submit" class="btn-filter">Entrar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="modal-publish" class="modal" hidden>
+      <div class="modal__backdrop" data-modal-close tabindex="-1" aria-hidden="true"></div>
+      <div class="modal__dialog modal__dialog--wide" role="dialog" aria-modal="true" aria-labelledby="publish-title">
+        <button type="button" class="modal__close" data-modal-close aria-label="Cerrar">×</button>
+        <h2 id="publish-title" class="modal__title">Publicar propiedad</h2>
+        <p class="modal__lead">Completa los datos. Opcional: imagen principal (se optimiza al subir).</p>
+        <form id="form-publish" novalidate>
+          <div class="modal__grid">
+            <div class="field">
+              <label for="pub-title">Título</label>
+              <input id="pub-title" type="text" required maxlength="200" placeholder="Ej. Apartamento en El Poblado" />
+            </div>
+            <div class="field">
+              <label for="pub-price">Precio (COP)</label>
+              <input id="pub-price" type="number" min="1" step="100000" required />
+            </div>
+            <div class="field modal__grid-span2">
+              <label for="pub-location">Ubicación / barrio</label>
+              <input id="pub-location" type="text" required placeholder="Ej. Laureles, Medellín" />
+            </div>
+            <div class="field">
+              <label for="pub-beds">Habitaciones</label>
+              <input id="pub-beds" type="number" min="1" max="50" value="3" />
+            </div>
+            <div class="field">
+              <label for="pub-baths">Baños</label>
+              <input id="pub-baths" type="number" min="1" max="50" value="2" />
+            </div>
+            <div class="field">
+              <label for="pub-area">Área (m²)</label>
+              <input id="pub-area" type="number" min="1" max="999999" value="85" />
+            </div>
+            <div class="field field--inline">
+              <label class="checkbox">
+                <input id="pub-available" type="checkbox" checked />
+                <span>Disponible para venta</span>
+              </label>
+            </div>
+            <div class="field modal__grid-span2">
+              <label for="pub-image">Imagen principal (opcional)</label>
+              <input id="pub-image" type="file" accept="image/jpeg,image/png,image/webp" />
+              <div id="pub-preview-wrap" class="image-preview" hidden>
+                <img id="pub-preview" alt="Vista previa" width="320" height="200" />
+              </div>
+            </div>
+          </div>
+          <p id="publish-error" class="field-error" role="alert" hidden></p>
+          <div class="modal__actions">
+            <button type="button" class="btn-reset" data-modal-close>Cancelar</button>
+            <button type="submit" class="btn-filter" id="pub-submit">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="/client-env.js"></script>
+    <script src="/scripts/config.js"></script>
+    <script src="/scripts/utils/dom.js"></script>
+    <script src="/scripts/utils/format.js"></script>
+    <script src="/scripts/services/auth.api.js"></script>
+    <script src="/scripts/services/properties.api.js"></script>
+    <script src="/scripts/pages/listing.page.js"></script>
+    <script src="/scripts/app.js" defer></script>
+  </body>
+</html>

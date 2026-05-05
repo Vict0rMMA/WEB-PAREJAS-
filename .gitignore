@@ -1,0 +1,14 @@
+node_modules
+.env
+.DS_Store
+*.log
+
+# Metadatos locales del editor / agentes (no van al repo de la práctica)
+.claude/
+.agents/
+skills-lock.json
+
+/generated/prisma
+
+public/uploads/properties/*
+!public/uploads/properties/.gitkeep
